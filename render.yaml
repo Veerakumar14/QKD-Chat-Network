@@ -1,14 +1,10 @@
-
-# QKD Chat Network - Render Blueprint
-# Fastify API with default in-memory storage.
-
 services:
   - type: web
     name: qkd-chat-api
     runtime: node
     plan: free
 
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @qkd/api prisma:generate
+    buildCommand: npm install -g pnpm@9.15.4 && pnpm install --frozen-lockfile && pnpm --filter @qkd/api prisma:generate
 
     startCommand: pnpm --filter @qkd/api start
 
