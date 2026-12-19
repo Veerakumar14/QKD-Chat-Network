@@ -1,0 +1,26 @@
+# Render blueprint: API web service + managed PostgreSQL.
+# In Render: New → Blueprint → point at this repository.
+databases:
+  - name: qkd-chat-postgres
+    plan: free
+    databaseName: qkd_chat
+    user: qkd
+
+services:
+  - type: web
+    name: qkd-chat-api
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @qkd/api prisma:generate
+    startCommand: pnpm --filter @qkd/api start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.1
+      - key: DATABASE_URL
+        fromDatabase:
+          name: qkd-chat-postgres
+          property: connectionString
+      # Set this in the Render dashboard to your Vercel web origin.
+      - key: WEB_ORIGIN
+        sync: false

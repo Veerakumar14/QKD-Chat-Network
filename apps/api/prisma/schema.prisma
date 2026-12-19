@@ -1,0 +1,92 @@
+// PostgreSQL schema for QKD Chat Network.
+// Only metadata + ciphertext are stored — never plaintext, raw key bits or passwords.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Room {
+  id           String         @id
+  passwordHash String
+  status       String         @default("WAITING")
+  createdAt    DateTime       @default(now())
+  expiresAt    DateTime
+  participants Participant[]
+  runs         SimulationRun[]
+  messages     Message[]
+}
+
+model Participant {
+  id          String   @id
+  roomId      String
+  role        String
+  displayName String
+  tokenHash   String   @unique
+  connected   Boolean  @default(false)
+  joinedAt    DateTime @default(now())
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  messages    Message[]
+}
+
+model SimulationRun {
+  id                  String    @id
+  roomId              String
+  runNumber           Int
+  preset              String
+  status              String    @default("RUNNING")
+  decision            String    @default("PENDING")
+  photonCount         Int
+  eveEnabled          Boolean
+  eveFraction         Float
+  noiseRate           Float
+  sampleFraction      Float
+  threshold           Float
+  targetSiftedBits    Int
+  blockSize           Int
+  minUsableSecretBits Int
+  sampleSeed          String
+  createdBy           String
+  matchedCount        Int?
+  siftedCount         Int?
+  sampleSize          Int?
+  mismatches          Int?
+  qber                Float?
+  interceptedCount    Int?
+  keptBlockCount      Int?
+  discardedBlockCount Int?
+  keptBitsCount       Int?
+  disclosedParityBits Int?
+  usableSecretBits    Int?
+  finalKeyLength      Int?
+  fingerprint         String?
+  failureReason       String?
+  createdAt           DateTime  @default(now())
+  endedAt             DateTime?
+  room                Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  messages            Message[]
+
+  @@index([roomId, runNumber])
+}
+
+model Message {
+  id          String        @id
+  roomId      String
+  runId       String
+  senderId    String
+  clientSeq   Int
+  iv          String
+  ciphertext  String
+  createdAt   DateTime      @default(now())
+  delivered   Boolean       @default(false)
+  room        Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  run         SimulationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  sender      Participant   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, senderId, clientSeq])
+  @@index([roomId, createdAt])
+}

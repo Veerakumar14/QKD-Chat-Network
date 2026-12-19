@@ -1,0 +1,20 @@
+{
+  "name": "qkd-chat-network",
+  "private": true,
+  "version": "1.0.0",
+  "description": "QKD Chat Network - educational BB84 simulation powering a two-party encrypted room",
+  "scripts": {
+    "dev": "corepack pnpm --parallel --filter @qkd/api --filter @qkd/web dev",
+    "build": "corepack pnpm -r build",
+    "test": "corepack pnpm -r test",
+    "typecheck": "corepack pnpm -r typecheck",
+    "db:generate": "corepack pnpm --filter @qkd/api prisma:generate",
+    "db:push": "corepack pnpm --filter @qkd/api prisma:push"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "tsx": "^4.19.2",
+    "vitest": "^3.0.5"
+  },
+  "packageManager": "pnpm@12.29.0"
+}
